@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.runsync.tomtomsports.data.Perfil
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 @Composable
@@ -41,6 +42,7 @@ fun MainMenu(modifier: Modifier = Modifier, vm: MainViewModel) {
                         "Última sincronização: ${sync.ultimaSincronizacao?.format(DateTimeFormatter.ofPattern("dd/MM HH:mm")) ?: "sem dados"}"
                     )
                     Text(if (sync.sincronizacaoAutomaticaAtiva) "Sync contínua ativa" else "Sync contínua inativa")
+                    Text("Origem dos dados: ${sync.origemDados}")
                 }
             }
         }
@@ -49,16 +51,33 @@ fun MainMenu(modifier: Modifier = Modifier, vm: MainViewModel) {
             Text("Últimas 5 atividades", style = MaterialTheme.typography.titleLarge)
         }
 
-        items(atividades.take(5)) { atividade ->
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(atividade.tipo.name)
-                    Text("Distância: ${atividade.distanciaKm} km")
-                    Text("Passos: ${atividade.passos}")
-                    Text("Tempo: ${atividade.tempoMinutos} min")
-                    Text("Kcal: ${atividade.kcal}")
-                    Text("Mapa: ${atividade.mapaResumo}")
+        if (atividades.isEmpty()) {
+            item {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        "Ainda não existem atividades reais sincronizadas do relógio.",
+                        modifier = Modifier.padding(16.dp)
+                    )
                 }
+            }
+        } else {
+            items(atividades.take(5)) { atividade ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(atividade.tipo.name)
+                        Text("Distância: ${atividade.distanciaKm} km")
+                        Text("Passos: ${atividade.passos}")
+                        Text("Tempo: ${atividade.tempoMinutos} min")
+                        Text("Kcal: ${atividade.kcal}")
+                        Text("Mapa: ${atividade.mapaResumo}")
+                    }
+                }
+            }
+        }
+
+        item {
+            Button(onClick = { vm.limparDadosNaoReais() }) {
+                Text("Limpar dados de demonstração")
             }
         }
     }
@@ -75,17 +94,25 @@ fun MensalMenu(modifier: Modifier = Modifier, vm: MainViewModel) {
         item {
             Text("Resumo por mês/dia", style = MaterialTheme.typography.titleLarge)
         }
-        items(mensal) { item ->
-            Card(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(item.data.format(DateTimeFormatter.ofPattern("dd/MM")))
-                    Text("${item.kms} km")
-                    Text("${item.tempoMinutos} min")
+        if (mensal.isEmpty()) {
+            item {
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Text("Sem dados sincronizados para apresentar.", modifier = Modifier.padding(16.dp))
+                }
+            }
+        } else {
+            items(mensal) { item ->
+                Card(modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(item.data.format(DateTimeFormatter.ofPattern("dd/MM")))
+                        Text("${item.kms} km")
+                        Text("${item.tempoMinutos} min")
+                    }
                 }
             }
         }
@@ -103,11 +130,11 @@ fun CorporalMenu(modifier: Modifier = Modifier, vm: MainViewModel) {
         Text("Indicadores corporais", style = MaterialTheme.typography.titleLarge)
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("VO2Max: ${estado.vo2Max}")
-                Text("Idade fitness: ${estado.idadeFitness}")
-                Text("Ritmo cardíaco repouso: ${estado.ritmoCardiacoRepouso} bpm")
-                Text("Peso: ${estado.pesoKg} kg")
-                Text("Sono: ${estado.sonoHoras} h")
+                Text("VO2Max: ${estado.vo2Max ?: "sem dados"}")
+                Text("Idade fitness: ${estado.idadeFitness ?: "sem dados"}")
+                Text("Ritmo cardíaco repouso: ${estado.ritmoCardiacoRepouso ?: "sem dados"}")
+                Text("Peso: ${estado.pesoKg ?: "sem dados"}")
+                Text("Sono: ${estado.sonoHoras ?: "sem dados"}")
             }
         }
     }
@@ -116,7 +143,7 @@ fun CorporalMenu(modifier: Modifier = Modifier, vm: MainViewModel) {
 @Composable
 fun PerfilMenu(modifier: Modifier = Modifier, vm: MainViewModel) {
     val perfil by vm.perfil.collectAsState()
-    var draft by remember { mutableStateOf(perfil) }
+    var draft by remember(perfil) { mutableStateOf(perfil) }
 
     LazyColumn(
         modifier = modifier.padding(16.dp),
@@ -130,9 +157,9 @@ fun PerfilMenu(modifier: Modifier = Modifier, vm: MainViewModel) {
         item { CampoPerfil("Nome", draft.nome) { draft = draft.copy(nome = it) } }
         item { CampoPerfil("Apelido", draft.apelido) { draft = draft.copy(apelido = it) } }
         item { CampoPerfil("Sexo", draft.sexo) { draft = draft.copy(sexo = it) } }
-        item { CampoPerfil("Data de nascimento (AAAA-MM-DD)", draft.dataNascimento.toString()) { } }
-        item { CampoPerfil("Altura (cm)", draft.alturaCm.toString()) { } }
-        item { CampoPerfil("Peso (kg)", draft.pesoKg.toString()) { } }
+        item { CampoPerfil("Data de nascimento (AAAA-MM-DD)", draft.dataNascimento?.toString() ?: "") { } }
+        item { CampoPerfil("Altura (cm)", draft.alturaCm?.toString() ?: "") { } }
+        item { CampoPerfil("Peso (kg)", draft.pesoKg?.toString() ?: "") { } }
 
         item {
             Card(modifier = Modifier.fillMaxWidth()) {
@@ -150,7 +177,7 @@ fun PerfilMenu(modifier: Modifier = Modifier, vm: MainViewModel) {
                         nome = draft.nome,
                         apelido = draft.apelido,
                         sexo = draft.sexo,
-                        dataNascimento = perfil.dataNascimento,
+                        dataNascimento = perfil.dataNascimento ?: LocalDate.of(1990, 1, 1),
                         alturaCm = perfil.alturaCm,
                         pesoKg = perfil.pesoKg,
                         relogio = perfil.relogio

@@ -29,25 +29,26 @@ data class ResumoMensal(
 )
 
 data class EstadoCorporal(
-    val vo2Max: Double,
-    val idadeFitness: Int,
-    val ritmoCardiacoRepouso: Int,
-    val pesoKg: Double,
-    val sonoHoras: Double
+    val vo2Max: Double?,
+    val idadeFitness: Int?,
+    val ritmoCardiacoRepouso: Int?,
+    val pesoKg: Double?,
+    val sonoHoras: Double?
 )
 
 data class Perfil(
     val nome: String,
     val apelido: String,
     val sexo: String,
-    val dataNascimento: LocalDate,
-    val alturaCm: Int,
-    val pesoKg: Double,
+    val dataNascimento: LocalDate?,
+    val alturaCm: Int?,
+    val pesoKg: Double?,
     val relogio: String
 )
 
 data class EstadoSincronizacao(
     val relogioConectado: Boolean,
     val ultimaSincronizacao: LocalDateTime?,
-    val sincronizacaoAutomaticaAtiva: Boolean
+    val sincronizacaoAutomaticaAtiva: Boolean,
+    val origemDados: String
 )

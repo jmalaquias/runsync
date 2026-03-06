@@ -9,16 +9,19 @@ class SyncManager {
     private var estado = EstadoSincronizacao(
         relogioConectado = false,
         ultimaSincronizacao = null,
-        sincronizacaoAutomaticaAtiva = false
+        sincronizacaoAutomaticaAtiva = false,
+        origemDados = "Sem sincronização real"
     )
 
     suspend fun sincronizarInicialmente(): EstadoSincronizacao {
         delay(500)
-        estado = estado.copy(relogioConectado = true)
+        estado = estado.copy(
+            relogioConectado = true,
+            origemDados = "Relógio TomTom ligado"
+        )
 
         sincronizarDataHoraRelogio()
         ativarMonitorizacaoContinua()
-        sincronizarDadosPendentes()
 
         return estado
     }
@@ -37,16 +40,15 @@ class SyncManager {
             sincronizarInicialmente()
         }
         enviarAtividadeParaTelemovel(atividade)
-        estado = estado.copy(ultimaSincronizacao = LocalDateTime.now())
+        estado = estado.copy(
+            ultimaSincronizacao = LocalDateTime.now(),
+            origemDados = "Atividade recebida do relógio"
+        )
         return estado
     }
 
     private suspend fun enviarAtividadeParaTelemovel(atividade: Atividade) {
         delay(400)
         atividade.id
-    }
-
-    private suspend fun sincronizarDadosPendentes() {
-        delay(300)
     }
 }

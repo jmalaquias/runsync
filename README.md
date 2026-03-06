@@ -10,7 +10,7 @@ App Android em Kotlin para substituir a antiga TomTom Sports para relógios TomT
 
 ## Menus implementados
 - **Menu Principal**
-  - Últimas 5 atividades (corrida, caminhada, ciclismo, etc.)
+  - Últimas 5 atividades reais sincronizadas
   - Métricas: kms, passos, tempo, kcal
   - Campo de resumo do percurso (mapa)
 - **Menu Mensal**
@@ -20,10 +20,13 @@ App Android em Kotlin para substituir a antiga TomTom Sports para relógios TomT
 - **Menu Perfil**
   - Nome, relógio associado e edição de perfil
 
+## Importante sobre dados
+A app já **não usa dados fake pré-carregados**. Enquanto o relógio não enviar dados reais, os menus mostram estado "sem dados".
+
 ## Arquitetura (MVP inicial)
 - `sync/SyncManager.kt`: lógica de sincronização inicial/contínua.
 - `data/Models.kt`: modelos de domínio.
-- `data/FakeRepository.kt`: dados simulados para protótipo.
+- `data/RepositorioTreinos.kt`: armazenamento em memória apenas com dados recebidos na sincronização.
 - `ui/MainViewModel.kt`: estado da UI + orquestração de sync.
 - `MainActivity.kt` + `ui/Menus.kt`: interface Compose com 4 menus.
 
